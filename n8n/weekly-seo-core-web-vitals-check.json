@@ -1,0 +1,191 @@
+{
+ "name": "Weekly SEO and Core Web Vitals check with a fix list",
+ "nodes": [
+  {
+   "parameters": {
+    "content": "## Weekly SEO + performance check\nEvery Monday, audits your key pages with **Website SEO & Performance Auditor** on Apify and returns only pages below your score threshold, with each high/medium issue and a concrete fix.\n\n**Cost:** $5.00 per 1,000 pages (10 pages a week = $0.05). Pages that fail to load are free.\n\nhttps://apify.com/evolux-data/website-seo-performance-audit",
+    "width": 520,
+    "height": 320
+   },
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -80,
+    -420
+   ],
+   "name": "Overview"
+  },
+  {
+   "parameters": {
+    "content": "## Setup (2 min)\n1. Create an **Header Auth** credential named `Apify API token`: Name = `Authorization`, Value = `Bearer <your Apify token>` (Apify Console > Settings > API & Integrations).\n2. Select it in the HTTP node.\n3. Edit the **Settings** node.\n\n`maxChargeUsd` is a hard cost cap per run (Apify stops the run there).",
+    "width": 420,
+    "height": 300,
+    "color": 5
+   },
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    480,
+    -420
+   ],
+   "name": "Setup"
+  },
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "weeks",
+       "triggerAtDay": [
+        1
+       ],
+       "triggerAtHour": 8
+      }
+     ]
+    }
+   },
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "name": "Every Monday 08:00"
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a0",
+       "name": "pages",
+       "value": "https://example.com,https://example.com/pricing",
+       "type": "string"
+      },
+      {
+       "id": "a1",
+       "name": "threshold",
+       "value": 80,
+       "type": "number"
+      },
+      {
+       "id": "a2",
+       "name": "device",
+       "value": "mobile",
+       "type": "string"
+      },
+      {
+       "id": "a3",
+       "name": "maxChargeUsd",
+       "value": 0.1,
+       "type": "number"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    220,
+    0
+   ],
+   "name": "Settings"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.apify.com/v2/acts/evolux-data~website-seo-performance-audit/run-sync-get-dataset-items",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "maxTotalChargeUsd",
+       "value": "={{ $json.maxChargeUsd }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ urls: $json.pages.split(',').map(u => ({ url: u.trim() })), device: $json.device }) }}",
+    "options": {
+     "timeout": 300000
+    }
+   },
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    0
+   ],
+   "name": "Audit pages"
+  },
+  {
+   "parameters": {
+    "jsCode": "const t = $('Settings').first().json.threshold;\nreturn $input.all().map(i => i.json)\n  .filter(p => !p.error && p.scores && p.scores.overall < t)\n  .map(p => ({ json: {\n    url: p.url,\n    overall: p.scores.overall, seo: p.scores.seo, performance: p.scores.performance,\n    lcpMs: (p.metrics || {}).lcpMs,\n    fixes: (p.issues || []).filter(x => ['high','medium'].includes(x.severity)).map(x => `[${x.severity}] ${x.issue} Fix: ${x.fix}`).join('\\n'),\n  } }));"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    0
+   ],
+   "name": "Pages that need work"
+  },
+  {
+   "parameters": {
+    "content": "### Next step\nSend the result to **Slack**, **Gmail** or a **Google Sheet** history tab. No items = every page passed.",
+    "width": 340,
+    "height": 180,
+    "color": 6
+   },
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    880,
+    -140
+   ],
+   "name": "Next"
+  }
+ ],
+ "connections": {
+  "Every Monday 08:00": {
+   "main": [
+    [
+     {
+      "node": "Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Settings": {
+   "main": [
+    [
+     {
+      "node": "Audit pages",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Audit pages": {
+   "main": [
+    [
+     {
+      "node": "Pages that need work",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

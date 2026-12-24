@@ -1,0 +1,179 @@
+{
+ "name": "PDFs and scans to RAG-ready Markdown chunks (OCR in 14 languages)",
+ "nodes": [
+  {
+   "parameters": {
+    "content": "## Documents to Markdown chunks for RAG\nSend PDFs (text or scanned), images or DOCX by URL. **AI Document to Markdown + OCR** on Apify returns Markdown with tables and splits it into chunks; this workflow turns every chunk into one item, ready for an embeddings node and a vector store.\n\n**Cost:** $1.00 per 1,000 pages, $5.00 per 1,000 scanned pages (OCR only where a page has no text). The prefilled 15-page paper costs about $0.015.\n\nhttps://apify.com/evolux-data/document-to-markdown-ocr",
+    "width": 520,
+    "height": 340
+   },
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -80,
+    -420
+   ],
+   "name": "Overview"
+  },
+  {
+   "parameters": {
+    "content": "## Setup (2 min)\n1. Create an **Header Auth** credential named `Apify API token`: Name = `Authorization`, Value = `Bearer <your Apify token>` (Apify Console > Settings > API & Integrations).\n2. Select it in the HTTP node.\n3. Edit the **Settings** node.\n\n`maxChargeUsd` is a hard cost cap per run (Apify stops the run there).",
+    "width": 420,
+    "height": 300,
+    "color": 5
+   },
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    480,
+    -420
+   ],
+   "name": "Setup"
+  },
+  {
+   "parameters": {},
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "name": "Start"
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a0",
+       "name": "fileUrl",
+       "value": "https://arxiv.org/pdf/1706.03762",
+       "type": "string"
+      },
+      {
+       "id": "a1",
+       "name": "languages",
+       "value": "eng",
+       "type": "string"
+      },
+      {
+       "id": "a2",
+       "name": "chunkSize",
+       "value": 1500,
+       "type": "number"
+      },
+      {
+       "id": "a3",
+       "name": "maxChargeUsd",
+       "value": 0.25,
+       "type": "number"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    220,
+    0
+   ],
+   "name": "Settings"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.apify.com/v2/acts/evolux-data~document-to-markdown-ocr/run-sync-get-dataset-items",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "maxTotalChargeUsd",
+       "value": "={{ $json.maxChargeUsd }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ fileUrls: [{ url: $json.fileUrl }], ocrMode: 'auto', ocrLanguages: $json.languages.split(',').map(s => s.trim()), chunkSize: $json.chunkSize, chunkOverlap: 150 }) }}",
+    "options": {
+     "timeout": 300000
+    }
+   },
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    0
+   ],
+   "name": "Convert to Markdown"
+  },
+  {
+   "parameters": {
+    "jsCode": "const out = [];\nfor (const { json: doc } of $input.all()) {\n  if (doc.error) continue; // failed files are not charged\n  for (const c of doc.chunks || []) {\n    out.push({ json: { source: doc.url, chunk: c.index, ocrPages: doc.ocrPages || 0, text: c.text } });\n  }\n}\nreturn out;"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    0
+   ],
+   "name": "One item per chunk"
+  },
+  {
+   "parameters": {
+    "content": "### Next step\nAdd **Embeddings** + a vector store node (Pinecone, Qdrant, Supabase, PGVector) after *One item per chunk*. Use `text` as the document and `source` + `chunk` as metadata.",
+    "width": 360,
+    "height": 200,
+    "color": 6
+   },
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    880,
+    -140
+   ],
+   "name": "Next"
+  }
+ ],
+ "connections": {
+  "Start": {
+   "main": [
+    [
+     {
+      "node": "Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Settings": {
+   "main": [
+    [
+     {
+      "node": "Convert to Markdown",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Convert to Markdown": {
+   "main": [
+    [
+     {
+      "node": "One item per chunk",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

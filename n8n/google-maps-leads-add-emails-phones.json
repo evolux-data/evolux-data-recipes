@@ -1,0 +1,173 @@
+{
+ "name": "Google Maps leads: add emails and phones (pay only for sites with contacts)",
+ "nodes": [
+  {
+   "parameters": {
+    "content": "## Add emails and phones to Google Maps leads\nYou already scraped Google Maps (any scraper). Most rows have a website but no email.\n\nThis workflow sends that dataset to **Website Contact Extractor for Google Maps Leads** on Apify, keeps only companies where an email or phone was found, and flattens them into one row per lead.\n\n**Cost:** $1.50 per 1,000 websites with contacts. Websites with no contacts are free. 300 leads with ~35% hit rate is about $0.16.\n\nhttps://apify.com/evolux-data/website-contact-extractor",
+    "width": 520,
+    "height": 340
+   },
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -80,
+    -420
+   ],
+   "name": "Overview"
+  },
+  {
+   "parameters": {
+    "content": "## Setup (2 min)\n1. Create an **Header Auth** credential named `Apify API token`: Name = `Authorization`, Value = `Bearer <your Apify token>` (Apify Console > Settings > API & Integrations).\n2. Select it in the HTTP node.\n3. Edit the **Settings** node.\n\n`maxChargeUsd` is a hard cost cap per run (Apify stops the run there).",
+    "width": 420,
+    "height": 300,
+    "color": 5
+   },
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    480,
+    -420
+   ],
+   "name": "Setup"
+  },
+  {
+   "parameters": {},
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "name": "Start"
+  },
+  {
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "a0",
+       "name": "datasetId",
+       "value": "PASTE_GOOGLE_MAPS_DATASET_ID",
+       "type": "string"
+      },
+      {
+       "id": "a1",
+       "name": "maxPagesPerSite",
+       "value": 5,
+       "type": "number"
+      },
+      {
+       "id": "a2",
+       "name": "maxChargeUsd",
+       "value": 1,
+       "type": "number"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    220,
+    0
+   ],
+   "name": "Settings"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://api.apify.com/v2/acts/evolux-data~website-contact-extractor/run-sync-get-dataset-items",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendQuery": true,
+    "queryParameters": {
+     "parameters": [
+      {
+       "name": "maxTotalChargeUsd",
+       "value": "={{ $json.maxChargeUsd }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ datasetIds: [$json.datasetId], maxPagesPerSite: $json.maxPagesPerSite, validateEmails: true, exportFormats: ['csv'] }) }}",
+    "options": {
+     "timeout": 300000
+    }
+   },
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    0
+   ],
+   "name": "Find contacts on websites"
+  },
+  {
+   "parameters": {
+    "jsCode": "// One row per company that has an email or phone\nreturn $input.all()\n  .map(i => i.json)\n  .filter(r => r.hasContacts)\n  .map(r => {\n    const o = r.original || {};\n    const e = (r.emails || [])[0] || {};\n    const p = (r.phones || [])[0] || {};\n    return { json: {\n      company: o.title || r.companyName || r.domain,\n      category: o.categoryName || '',\n      website: r.domain,\n      email: e.email || '',\n      emailDepartment: e.department || '',\n      phone: p.phone || '',\n      contactForm: r.contactFormUrl || '',\n      quality: r.contactQuality,\n      sourcePage: (e.sourcePages || [])[0] || '',\n    } };\n  });"
+   },
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    0
+   ],
+   "name": "Leads with contacts"
+  },
+  {
+   "parameters": {
+    "content": "### Next step\nConnect **Google Sheets > Append row**, HubSpot or your CRM after *Leads with contacts*.\nEvery email keeps the page it came from (`sourcePage`), so you can check it before outreach. Follow anti-spam law (CAN-SPAM, GDPR) in your country.",
+    "width": 360,
+    "height": 220,
+    "color": 6
+   },
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    880,
+    -140
+   ],
+   "name": "Next"
+  }
+ ],
+ "connections": {
+  "Start": {
+   "main": [
+    [
+     {
+      "node": "Settings",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Settings": {
+   "main": [
+    [
+     {
+      "node": "Find contacts on websites",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Find contacts on websites": {
+   "main": [
+    [
+     {
+      "node": "Leads with contacts",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}
