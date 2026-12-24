@@ -1,0 +1,62 @@
+[
+ {
+  "url": "https://example.com",
+  "httpStatus": 200,
+  "scores": {
+   "seo": 86,
+   "performance": 100,
+   "accessibility": 91,
+   "bestPractices": 100,
+   "overall": 93
+  },
+  "issues": [
+   {
+    "category": "seo",
+    "severity": "low",
+    "issue": "Incomplete Open Graph tags.",
+    "fix": "Add og:title and og:image."
+   }
+  ],
+  "metrics": {
+   "lcpMs": 1280
+  },
+  "error": null
+ },
+ {
+  "url": "https://example.com/pricing",
+  "httpStatus": 200,
+  "scores": {
+   "seo": 64,
+   "performance": 58,
+   "accessibility": 80,
+   "bestPractices": 92,
+   "overall": 70
+  },
+  "issues": [
+   {
+    "category": "seo",
+    "severity": "high",
+    "issue": "Missing meta description.",
+    "fix": "Add a 120-160 character meta description."
+   },
+   {
+    "category": "performance",
+    "severity": "medium",
+    "issue": "Largest image is 2.4 MB.",
+    "fix": "Serve WebP/AVIF and resize to display size."
+   }
+  ],
+  "metrics": {
+   "lcpMs": 4100
+  },
+  "error": null
+ },
+ {
+  "url": "https://example.com/old-page",
+  "httpStatus": 404,
+  "scores": null,
+  "issues": [],
+  "metrics": null,
+  "error": "HTTP 404"
+ }
+]

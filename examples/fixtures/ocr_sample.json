@@ -1,0 +1,43 @@
+[
+ {
+  "url": "https://example.com/invoice-scan.png",
+  "fileType": "image",
+  "pages": 1,
+  "ocrPages": 1,
+  "characters": 64,
+  "markdown": "INVOICE No. 4417\nTotal due: USD 1,250.00\n",
+  "chunks": [
+   {
+    "index": 0,
+    "text": "INVOICE No. 4417\nTotal due: USD 1,250.00"
+   }
+  ],
+  "error": null
+ },
+ {
+  "url": "https://example.com/handbook.pdf",
+  "fileType": "pdf",
+  "pages": 2,
+  "ocrPages": 0,
+  "characters": 2400,
+  "chunks": [
+   {
+    "index": 0,
+    "text": "# Employee handbook\n\n## Leave policy\n..."
+   },
+   {
+    "index": 1,
+    "text": "## Expenses\n\n| Item | Limit |\n|---|---|\n| Hotel | USD 150 |"
+   }
+  ],
+  "error": null
+ },
+ {
+  "url": "https://example.com/missing.pdf",
+  "fileType": null,
+  "pages": 0,
+  "ocrPages": 0,
+  "chunks": [],
+  "error": "Download failed (404)"
+ }
+]

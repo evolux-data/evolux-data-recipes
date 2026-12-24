@@ -1,0 +1,101 @@
+[
+ {
+  "domain": "acme-bakery.example",
+  "hasContacts": true,
+  "contactQuality": "high",
+  "companyName": "Acme Bakery",
+  "emails": [
+   {
+    "email": "sales@acme-bakery.example",
+    "department": "sales",
+    "status": "valid-domain",
+    "matchesSiteDomain": true,
+    "sourcePages": [
+     "https://acme-bakery.example/contact"
+    ]
+   }
+  ],
+  "phones": [
+   {
+    "phone": "+14155550100",
+    "asWritten": "(415) 555-0100",
+    "sourcePages": [
+     "https://acme-bakery.example/"
+    ]
+   }
+  ],
+  "contactFormUrl": "https://acme-bakery.example/contact",
+  "language": "en",
+  "countryHints": {
+   "likelyCountry": "US",
+   "fromPhones": [
+    "US"
+   ],
+   "fromDomainEnding": null
+  },
+  "socials": {
+   "facebook": [
+    "https://www.facebook.com/acmebakery"
+   ]
+  },
+  "original": {
+   "title": "Acme Bakery",
+   "categoryName": "Bakery",
+   "website": "https://acme-bakery.example"
+  },
+  "error": null
+ },
+ {
+  "domain": "blue-dental.example",
+  "hasContacts": true,
+  "contactQuality": "medium",
+  "companyName": "Blue Dental",
+  "emails": [],
+  "phones": [
+   {
+    "phone": "+14155550111",
+    "asWritten": "415-555-0111",
+    "sourcePages": [
+     "https://blue-dental.example/"
+    ]
+   }
+  ],
+  "contactFormUrl": null,
+  "language": "en",
+  "countryHints": {
+   "likelyCountry": "US"
+  },
+  "socials": {},
+  "original": {
+   "title": "Blue Dental Clinic",
+   "categoryName": "Dentist",
+   "website": "https://blue-dental.example"
+  },
+  "error": null
+ },
+ {
+  "domain": "no-contacts.example",
+  "hasContacts": false,
+  "contactQuality": "none",
+  "emails": [],
+  "phones": [],
+  "original": {
+   "title": "Quiet Shop",
+   "categoryName": "Store",
+   "website": "https://no-contacts.example"
+  },
+  "error": null
+ },
+ {
+  "domain": "offline.example",
+  "hasContacts": false,
+  "contactQuality": "none",
+  "emails": [],
+  "phones": [],
+  "original": {
+   "title": "Offline Co",
+   "website": "https://offline.example"
+  },
+  "error": "Website could not be reached (DNS)"
+ }
+]
