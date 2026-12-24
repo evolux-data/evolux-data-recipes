@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.env
+leads_with_contacts.csv
+chunks.jsonl
